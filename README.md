@@ -46,17 +46,26 @@ x402 client (e.g. the `x402-fetch` / `x402-axios` packages) with a funded test w
 5. Railway gives you a public URL like `https://your-api.up.railway.app`. Done — your endpoints
    are live at `/check/token` and `/check/address`.
 
-## 2B. Deploy to Vercel (two options)
-Vercel is serverless-first, so a long-running Express app needs a small wrapper:
-- **Option 1 (this repo):** add an `api/index.js` that does `export default app;` (import the app
-  from `server.js` without calling `.listen()`), and a `vercel.json` routing all paths to it.
-  Set the same env vars in the Vercel dashboard. Workable, but fiddlier than Railway.
-- **Option 2 (cleanest on Vercel):** start from Vercel's official **x402 AI Starter** template
-  (`vercel.com/templates/next.js/x402-ai-starter`) and drop the logic from `lib/safety.js` into
-  a Next.js route handler. Best if you'd rather live in the Vercel/Next ecosystem.
+## 2B. Deploy to Vercel (ready to go)
+This repo is already set up for Vercel serverless:
+- `app.js` holds the Express app, `api/index.js` exports it as a serverless function, and
+  `vercel.json` routes every request to it. (`server.js` is only used for local/Railway runs.)
 
-**Recommendation:** use **Railway** for this Express version — it's the least-effort path to a
-live URL. Move to Vercel only if you specifically want serverless/Next.
+Steps:
+1. Push this repo to GitHub (done).
+2. Go to https://vercel.com → **Add New → Project** → import the GitHub repo.
+3. Framework preset: **Other** (no build step needed). Deploy.
+4. In **Project → Settings → Environment Variables**, add:
+   - `PAY_TO_ADDRESS`, `NETWORK` (`base`), `FACILITATOR_URL` (`https://facilitator.payai.network`)
+   - `CDP_API_KEY_ID` / `CDP_API_KEY_SECRET` only if you use Coinbase CDP instead of PayAI.
+5. Redeploy. Your endpoints are live at `https://<project>.vercel.app/` , `/check/token`, `/check/address`.
+
+**Two Vercel caveats:**
+- **Commercial use:** Vercel's free **Hobby** plan is for non-commercial projects. A paid API that
+  earns money is commercial, so you may need the **Pro** plan ($20/mo) per their terms. Railway has
+  no such restriction — worth weighing if you want to stay $0.
+- **Function timeout:** default serverless execution limit (10s on Hobby) is fine here, but keep the
+  upstream safety-source calls fast (they're capped at 8s in `lib/safety.js`).
 
 ## 3. Get listed on the x402 marketplace (Bazaar)
 There is **no manual registration form** for the Bazaar. It works like this:
